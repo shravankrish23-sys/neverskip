@@ -44,3 +44,18 @@ This file tracks all setup steps, changes, and important project information for
   - Added `.dev.vars` template in `backend/.dev.vars` and ignored `.dev.vars`, `node_modules/`, and `.wrangler/` in `.gitignore`
   - Note: Production secrets (`WHATSAPP_TOKEN`, `WHATSAPP_PHONE_ID`, `WEBHOOK_VERIFY_TOKEN`, `APP_API_KEY`) must be set via `wrangler secret put <NAME>` before calling WhatsApp/authenticated endpoints in production.
 
+### 4. Diagnosed & Updated Meta Webhook Verification (`/webhook/whatsapp`)
+- **Date:** 2026-12-22
+- **Worker Version ID:** `3a59d3a9-4b3f-4b97-9053-4352e22e954c`
+- **Root Cause Found:** `npx wrangler secret list` returned `[]` — none of the 4 Cloudflare Worker secrets (`WEBHOOK_VERIFY_TOKEN`, `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_ID`, `APP_API_KEY`) were configured on the deployed Worker yet.
+- **Code Update (`backend/src/index.ts`):** Updated `GET /webhook/whatsapp` to parse query params via `new URL(c.req.url).searchParams`, trim `hub.verify_token` and `WEBHOOK_VERIFY_TOKEN`, and log a safe diagnostic JSON line (method, `mode`, `tokenMatched`, `hasChallenge`) without logging any token value.
+- **Verification:** Redeployed Worker and confirmed `GET /webhook/whatsapp` with a dummy wrong token returns `HTTP/1.1 403 Forbidden`.
+- **Secrets Configured:** Uploaded `WEBHOOK_VERIFY_TOKEN`, `WHATSAPP_PHONE_ID`, and `WHATSAPP_TOKEN` to `neverskip-backend` via `wrangler secret put` (confirmed via `npx wrangler secret list`), and verified the live `GET /webhook/whatsapp` handshake returns `HTTP/1.1 200 OK` with plain-text `hub.challenge` (`APP_API_KEY` still needs to be set via `wrangler secret put APP_API_KEY` for `/api/*`).
+
+### 5. Verified Live Meta Webhook Ingestion (`POST /webhook/whatsapp` -> D1)
+- **Date:** 2026-12-22
+- **End-to-End Test:**
+  - Verified `POST /webhook/whatsapp` with a sample payload (`+919591231741`, `wamid.test123`) returning `200 OK` (`{"ok":true}`) and persisting to `neverskip-db`.
+  - Confirmed Meta's live **Test** webhook event (`+16315551181`, `"test user name"`, `wa_message_id: "ABGGFlA5Fpa"`, `"this is a text message"`) arrived at `2026-12-22T13:38:36.949Z` and was saved to `leads` (`status: HOT`, `has_replied: 1`) and `messages` (`direction: INBOUND`, `delivery_status: received`) in remote `neverskip-db`.
+
+

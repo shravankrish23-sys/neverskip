@@ -194,11 +194,24 @@ app.post("/api/call-event", async (c) => {
 
 // 3a. Meta Webhook Verification
 app.get("/webhook/whatsapp", (c) => {
-  const mode = c.req.query("hub.mode");
-  const token = c.req.query("hub.verify_token");
-  const challenge = c.req.query("hub.challenge");
+  const { searchParams } = new URL(c.req.url);
+  const mode = searchParams.get("hub.mode");
+  const token = searchParams.get("hub.verify_token")?.trim();
+  const challenge = searchParams.get("hub.challenge");
+  const expectedToken = c.env.WEBHOOK_VERIFY_TOKEN?.trim();
+  const tokenMatched = Boolean(expectedToken && token && token === expectedToken);
 
-  if (mode === "subscribe" && token && token === c.env.WEBHOOK_VERIFY_TOKEN) {
+  console.log(
+    JSON.stringify({
+      route: "/webhook/whatsapp",
+      method: c.req.method,
+      mode,
+      tokenMatched,
+      hasChallenge: Boolean(challenge),
+    })
+  );
+
+  if (mode === "subscribe" && tokenMatched) {
     return c.text(challenge ?? "", 200);
   }
 
