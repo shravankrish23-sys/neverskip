@@ -20,3 +20,27 @@ This file tracks all setup steps, changes, and important project information for
 - **Remote:** `origin`
 - **Local Workspace:** `d:\neverskip`
 - **Notes:** Initialized local Git repository, linked `origin` remote, and created `logs.md` to track ongoing project changes.
+
+### 3. Created Cloudflare Worker Backend (`/backend`) & D1 Database (`neverskip-db`)
+- **Date:** 2026-12-22
+- **Stack:** Cloudflare Workers, Hono, TypeScript, Cloudflare D1 (SQLite)
+- **Deployed Worker URL:** `https://neverskip-backend.shravan-krish23.workers.dev`
+- **Worker Version ID:** `0ccfa8bc-c3b2-4dc7-b02a-23d221310f2f`
+- **D1 Database:** `neverskip-db` (ID: `9559ad36-06f5-4cd8-905b-06f60f37dee4`, Region: `APAC`, Binding: `DB`)
+- **Database Schema (`backend/schema.sql`):**
+  - Tables: `leads`, `messages`, `templates`, `settings`
+  - Seeded settings: `cooldown_days = '7'`, `followup_hours = '4'`, `whatsapp_api_version = 'v27.0'`
+  - Seeded template slots (inactive until configured): `MISSED_CALL`, `RECEIVED_CALL`, `FOLLOW_UP`
+  - Applied to both local (`--local`) and remote (`--remote`) D1 instances
+- **API Endpoints (`backend/src/index.ts`):**
+  - `GET /api/health` (public D1 health check — verified `{"ok":true,"db":"connected"}`)
+  - `POST /api/call-event` (E.164 normalization, spam/cooldown guard, Meta Graph API template send, lead upsert & message log)
+  - `GET /webhook/whatsapp` & `POST /webhook/whatsapp` (Meta webhook verification, inbound reply -> `HOT` lead + `has_replied = 1`, delivery status updates)
+  - `GET /api/dashboard` (counts for `total_sent`, `followup_due`, `hot`, `converted`, `cold`)
+  - `GET /api/leads`, `GET /api/leads/:id/messages`, `POST /api/leads/:id/followup`, `PATCH /api/leads/:id/status`
+  - `GET /api/settings`, `PUT /api/settings`
+- **Auth & Secrets:**
+  - Protected `/api/*` (except `/api/health`) with `x-api-key` (`APP_API_KEY`)
+  - Added `.dev.vars` template in `backend/.dev.vars` and ignored `.dev.vars`, `node_modules/`, and `.wrangler/` in `.gitignore`
+  - Note: Production secrets (`WHATSAPP_TOKEN`, `WHATSAPP_PHONE_ID`, `WEBHOOK_VERIFY_TOKEN`, `APP_API_KEY`) must be set via `wrangler secret put <NAME>` before calling WhatsApp/authenticated endpoints in production.
+

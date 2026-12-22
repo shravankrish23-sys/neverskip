@@ -1,0 +1,8 @@
+name = "neverskip-backend"
+main = "src/index.ts"
+compatibility_date = "2026-01-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "neverskip-db"
+database_id = "9559ad36-06f5-4cd8-905b-06f60f37dee4"

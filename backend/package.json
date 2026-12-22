@@ -1,0 +1,20 @@
+{
+  "name": "neverskip-backend",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "typecheck": "tsc --noEmit",
+    "db:local": "wrangler d1 execute neverskip-db --local --file=./schema.sql",
+    "db:remote": "wrangler d1 execute neverskip-db --remote --file=./schema.sql"
+  },
+  "dependencies": {
+    "hono": "^4.7.0"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20250409.0",
+    "typescript": "^5.8.0"
+  }
+}
