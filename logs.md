@@ -57,5 +57,6 @@ This file tracks all setup steps, changes, and important project information for
 - **End-to-End Test:**
   - Verified `POST /webhook/whatsapp` with a sample payload (`+919591231741`, `wamid.test123`) returning `200 OK` (`{"ok":true}`) and persisting to `neverskip-db`.
   - Confirmed Meta's live **Test** webhook event (`+16315551181`, `"test user name"`, `wa_message_id: "ABGGFlA5Fpa"`, `"this is a text message"`) arrived at `2026-12-22T13:38:36.949Z` and was saved to `leads` (`status: HOT`, `has_replied: 1`) and `messages` (`direction: INBOUND`, `delivery_status: received`) in remote `neverskip-db`.
+  - Confirmed real WhatsApp message from phone (`+919591231741`, `messages.id: 3`, `"Hi antigravity this message from my phone"`) arrived via Meta Webhook at `2026-12-22T13:52:20.070Z` and persisted to remote `neverskip-db`.
 
 
